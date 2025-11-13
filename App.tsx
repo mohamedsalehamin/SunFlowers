@@ -1,131 +1,88 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
+import {I18nManager, Platform, StatusBar, View} from 'react-native';
 import React from 'react';
-import type {PropsWithChildren} from 'react';
-import {
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
 
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
+import i18n from 'i18next';
+import {initReactI18next} from 'react-i18next';
+import ar from './src/localization/ar';
+import en from './src/localization/en';
 
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
+import FlashMessage from 'react-native-flash-message';
+import {LogBox} from 'react-native';
+import {Provider} from 'react-redux';
+import {store} from './src/store/store';
+import {Colors, Fonts, PixelPerfect} from './src/styles/stylesConstants';
 
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
-  );
-}
+import AppInitializer from './src/screens/AppInitializer';
+import OfflineNotice from './src/components/OfflineNotice';
+import UpdateCheck from './src/components/views/UpdateCheck';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+LogBox.ignoreLogs([
+  "[react-native-gesture-handler] Seems like you're using an old API with gesture components, check out new Gestures system!",
+  'Warning: Each child in a list should have a unique "key" prop.',
+  "EventEmitter.removeListener('appStateDidChange', ...): Method has been deprecated. Please instead use `remove()` on the subscription returned by `EventEmitter.addListener`.",
+]);
 
-function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+const {isRTL} = I18nManager;
 
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  };
-
-  /*
-   * To keep the template simple and small we're adding padding to prevent view
-   * from rendering under the System UI.
-   * For bigger apps the reccomendation is to use `react-native-safe-area-context`:
-   * https://github.com/AppAndFlow/react-native-safe-area-context
-   *
-   * You can read more about it here:
-   * https://github.com/react-native-community/discussions-and-proposals/discussions/827
-   */
-  const safePadding = '5%';
-
-  return (
-    <View style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        style={backgroundStyle}>
-        <View style={{paddingRight: safePadding}}>
-          <Header/>
-        </View>
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-            paddingHorizontal: safePadding,
-            paddingBottom: safePadding,
-          }}>
-          <Section title="Step One">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
-      </ScrollView>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
+i18n.use(initReactI18next).init({
+  compatibilityJSON: 'v3',
+  resources: {
+    ar: {
+      translation: ar,
+    },
+    en: {
+      translation: en,
+    },
   },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
+
+  lng: isRTL ? 'ar' : 'en',
+  fallbackLng: isRTL ? 'ar' : 'en',
+  interpolation: {
+    escapeValue: false,
   },
 });
 
-export default App;
+export default function App() {
+  return (
+    <>
+      <GestureHandlerRootView style={{flex: 1}}>
+        <StatusBar
+          barStyle={'light-content'}
+          backgroundColor={Colors.mainColor}
+        />
+        {Platform.OS == 'ios' && (
+          <View
+            style={{
+              height: PixelPerfect(53),
+              backgroundColor: Colors.mainColor,
+            }}
+          />
+        )}
+
+        <Provider store={store}>
+          <AppInitializer />
+        </Provider>
+        <OfflineNotice />
+        <UpdateCheck />
+        <FlashMessage
+          position="top"
+          floating
+          hideOnPress={true}
+          style={{paddingTop: 15}}
+          titleStyle={{
+            fontFamily: Fonts.Medium,
+            paddingTop: 10,
+            textAlign: isRTL ? 'left' : 'right',
+          }}
+          textStyle={{
+            fontFamily: Fonts.Medium,
+          }}
+        />
+      </GestureHandlerRootView>
+    </>
+  );
+}
+
+// git status && git add . && git commit -m "Solve issues" && git push origin master
+
+// yarn react-native generate-bootsplash src/assets/main/logo.png  --background-color=ffffff  --logo-width=180  --assets-path=assets  --flavor=main

@@ -2,10 +2,12 @@ import UIKit
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
-
+import Firebase
+import RNBootSplash 
 @main
 class AppDelegate: RCTAppDelegate {
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+    FirebaseApp.configure()
     self.moduleName = "SunFlowers"
     self.dependencyProvider = RCTAppDependencyProvider()
 
@@ -15,7 +17,10 @@ class AppDelegate: RCTAppDelegate {
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
-
+  override func customize(_ rootView: RCTRootView!) {
+      super.customize(rootView)
+      RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView) // ⬅️ initialize the splash screen
+    }
   override func sourceURL(for bridge: RCTBridge) -> URL? {
     self.bundleURL()
   }
